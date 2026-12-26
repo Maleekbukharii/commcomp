@@ -8,10 +8,11 @@ import {
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
-import { PriceSplit, PriceSplitBar } from "@/components/price-split";
-import { buttonPrimary, buttonSecondary, MockTag, VerdictLabel } from "@/components/ui";
-import { formatMoney, formatPercent, unitMargin } from "@/lib/format";
-import { recentAnalyses } from "@/lib/mock-data";
+import { PriceSplit } from "@/components/price-split";
+import { RecentAnalyses } from "@/components/recent-analyses";
+import { buttonPrimary, buttonSecondary, MockTag } from "@/components/ui";
+import { formatMoney } from "@/lib/format";
+import { sampleBrief, sampleReport } from "@/lib/mock-data";
 
 const FEATURES = [
   { icon: ChartNoAxesColumn, title: "Market opportunity", text: "How much demand there is, when it peaks and what holds it back." },
@@ -23,8 +24,6 @@ const FEATURES = [
 ];
 
 export default function DashboardPage() {
-  const featured = recentAnalyses[0];
-
   return (
     <div className="space-y-12">
       <section className="grid overflow-hidden rounded-2xl border border-line bg-surface shadow-panel lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
@@ -50,62 +49,20 @@ export default function DashboardPage() {
         <div className="border-t border-line bg-brand-soft/50 p-6 sm:p-10 lg:border-l lg:border-t-0">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h2 className="text-lg font-semibold">
-              Where each {formatMoney(featured.unit.price)} goes
+              Where each {formatMoney(sampleBrief.sellingPrice)} goes
             </h2>
             <MockTag />
           </div>
           <p className="mb-5 mt-1 text-sm text-muted">
-            {featured.productName}, per unit sold
+            {sampleBrief.productName}, per unit sold
           </p>
-          <PriceSplit unit={featured.unit} />
+          <PriceSplit unit={sampleReport.financials.unit} />
         </div>
       </section>
 
       <section aria-labelledby="recent">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id="recent" className="text-xl font-semibold">Recent analyses</h2>
-          <MockTag />
-        </div>
-        <ul className="divide-y divide-line rounded-xl border border-line bg-surface shadow-panel">
-          {recentAnalyses.map((a) => (
-            <li
-              key={a.id}
-              className="grid gap-x-6 gap-y-3 p-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1.1fr)_minmax(0,1.1fr)_7rem] lg:items-center"
-            >
-              <div>
-                <p className="font-semibold">{a.productName}</p>
-                <p className="mt-0.5 text-sm text-muted">
-                  {a.businessModel} in {a.country}, {a.createdOn}
-                </p>
-              </div>
-              <div className="text-sm">
-                <VerdictLabel verdict={a.verdict} />
-              </div>
-              <div>
-                <p className="mb-1.5 text-sm text-muted">
-                  <span className="font-semibold text-ink">
-                    {formatPercent(unitMargin(a.unit))}
-                  </span>{" "}
-                  profit on {formatMoney(a.unit.price)}
-                </p>
-                <PriceSplitBar unit={a.unit} />
-              </div>
-              <div className="text-sm lg:text-right">
-                {a.href ? (
-                  <Link
-                    href={a.href}
-                    className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline"
-                    aria-label={`Open report for ${a.productName}`}
-                  >
-                    Open report
-                  </Link>
-                ) : (
-                  <span className="text-muted">Example only</span>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <h2 id="recent" className="mb-4 text-xl font-semibold">Recent analyses</h2>
+        <RecentAnalyses />
       </section>
 
       <section aria-labelledby="features">

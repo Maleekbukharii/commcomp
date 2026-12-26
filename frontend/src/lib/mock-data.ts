@@ -3,7 +3,7 @@
  * Nothing was researched, and the competitors are not real companies.
  */
 import { unitProfit } from "./format";
-import type { AnalysisSummary, UnitEconomics } from "./types";
+import type { Brief, Report, UnitEconomics } from "./types";
 
 const kettleUnit: UnitEconomics = {
   price: 54,
@@ -11,46 +11,6 @@ const kettleUnit: UnitEconomics = {
   shippingAndFees: 9.8,
   marketing: 14.2,
 };
-
-export const recentAnalyses: AnalysisSummary[] = [
-  {
-    id: "travel-kettle",
-    productName: "Collapsible travel kettle",
-    country: "United States",
-    businessModel: "D2C",
-    verdict: "Go with conditions",
-    createdOn: "Dec 18, 2026",
-    unit: kettleUnit,
-    href: "/analyses/sample",
-  },
-  {
-    id: "refill-soap",
-    productName: "Refillable hand soap tablets",
-    country: "United Kingdom",
-    businessModel: "D2C",
-    verdict: "Go",
-    createdOn: "Dec 11, 2026",
-    unit: { price: 24, productCost: 4.8, shippingAndFees: 4.6, marketing: 6.2 },
-  },
-  {
-    id: "desk-lamp",
-    productName: "Clamp-on desk lamp",
-    country: "Germany",
-    businessModel: "B2C",
-    verdict: "No-go",
-    createdOn: "Dec 3, 2026",
-    unit: { price: 39, productCost: 17.2, shippingAndFees: 11.4, marketing: 9.1 },
-  },
-  {
-    id: "cafe-cups",
-    productName: "Reusable cups for cafés",
-    country: "Australia",
-    businessModel: "B2B",
-    verdict: "Go with conditions",
-    createdOn: "Nov 26, 2026",
-    unit: { price: 9, productCost: 4.1, shippingAndFees: 1.7, marketing: 0.9 },
-  },
-];
 
 const monthlyFixedCosts = 1800;
 const setupCosts = [
@@ -74,17 +34,22 @@ const cumulativeProfit = monthlyUnits.map((_, i) => ({
     spentBeforeLaunch,
 }));
 
-export const sampleReport = {
+export const sampleBrief: Brief = {
   productName: "Collapsible travel kettle",
-  brief: {
-    country: "United States",
-    audience: "Frequent travelers aged 25 to 45",
-    businessModel: "D2C",
-    budget: 25000,
-    budgetType: "Strict maximum",
-  },
-  unit: kettleUnit,
+  description: "A folding silicone kettle with dual voltage and a replaceable seal.",
+  targetCountry: "United States",
+  targetAudience: "Frequent travelers aged 25 to 45",
+  sellingPrice: kettleUnit.price,
+  productCost: kettleUnit.productCost,
+  initialBudget: 25000,
+  currency: "USD",
+  businessModel: "D2C",
+  budgetFlexibility: "strict",
+  websiteUrl: null,
+  competitorUrls: [],
+};
 
+export const sampleReport: Report = {
   market: {
     rating: "Strong",
     summary:
@@ -130,6 +95,7 @@ export const sampleReport = {
 
   financials: {
     rating: "Moderate",
+    unit: kettleUnit,
     monthlyFixedCosts,
     setupCosts,
     cumulativeProfit,
@@ -156,6 +122,8 @@ export const sampleReport = {
 
   risks: {
     rating: "Watch",
+    summary:
+      "These risks could change the outcome. Safety testing comes first, because nothing can be sold until it passes.",
     rows: [
       { risk: "Safety testing fails or runs late", likelihood: "Medium", impact: "High", response: "Test a pre-production sample before ordering stock." },
       { risk: "Advertising costs more than $14.20 a sale", likelihood: "High", impact: "Medium", response: "Set a $20 ceiling and pause adverts that pass it." },

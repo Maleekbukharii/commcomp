@@ -3,7 +3,7 @@
 import { FilePlus2, FileText, LayoutDashboard, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Logo } from "./logo";
 
 const NAV = [
@@ -12,8 +12,41 @@ const NAV = [
   { href: "/analyses/sample", label: "Sample report", icon: FileText },
 ];
 
+function CurrentNavLinks({ onNavigate }: { onNavigate: () => void }) {
+  return <NavLinks pathname={usePathname()} onNavigate={onNavigate} />;
+}
+
+function NavLinks({ pathname, onNavigate }: {
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  return (
+    <ul className="space-y-1">
+      {NAV.map(({ href, label, icon: Icon }) => {
+        const active = pathname === href;
+        return (
+          <li key={href}>
+            <Link
+              href={href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium ${
+                active
+                  ? "bg-brand-soft text-brand-dark"
+                  : "text-muted hover:bg-canvas hover:text-ink"
+              }`}
+            >
+              <Icon className="size-[1.125rem]" aria-hidden="true" />
+              {label}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   return (
@@ -50,28 +83,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Main"
           className={`${open ? "block" : "hidden"} px-3 pb-4 lg:block`}
         >
-          <ul className="space-y-1">
-            {NAV.map(({ href, label, icon: Icon }) => {
-              const active = pathname === href;
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    onClick={() => setOpen(false)}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium ${
-                      active
-                        ? "bg-brand-soft text-brand-dark"
-                        : "text-muted hover:bg-canvas hover:text-ink"
-                    }`}
-                  >
-                    <Icon className="size-[1.125rem]" aria-hidden="true" />
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          {/* On /analyses/[id] the address isn't known at build time. */}
+          <Suspense fallback={<NavLinks pathname="" onNavigate={() => setOpen(false)} />}>
+            <CurrentNavLinks onNavigate={() => setOpen(false)} />
+          </Suspense>
         </nav>
       </header>
 

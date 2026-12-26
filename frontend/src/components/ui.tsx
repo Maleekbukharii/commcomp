@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, CircleX, FlaskConical } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleDashed, CircleX, FlaskConical } from "lucide-react";
 import type { Verdict } from "@/lib/types";
 
 export const buttonPrimary =
@@ -19,6 +19,7 @@ const VERDICTS = {
   Go: { icon: CircleCheck, color: "text-[#00704f]" },
   "Go with conditions": { icon: CircleAlert, color: "text-[#8a5300]" },
   "No-go": { icon: CircleX, color: "text-danger" },
+  "Not assessed": { icon: CircleDashed, color: "text-muted" },
 };
 
 export function VerdictLabel({ verdict }: { verdict: Verdict }) {

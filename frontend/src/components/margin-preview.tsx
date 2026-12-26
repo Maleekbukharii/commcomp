@@ -1,8 +1,8 @@
 import { formatMoney, formatNumber, formatPercent } from "@/lib/format";
-import type { BusinessBrief } from "@/lib/types";
+import type { BriefForm } from "@/lib/types";
 
 /** Plain arithmetic on the numbers being typed. No estimates, no AI. */
-export function MarginPreview({ brief }: { brief: BusinessBrief }) {
+export function MarginPreview({ brief }: { brief: BriefForm }) {
   const price = Number(brief.sellingPrice);
   const cost = Number(brief.unitCost);
   const budget = Number(brief.budget);

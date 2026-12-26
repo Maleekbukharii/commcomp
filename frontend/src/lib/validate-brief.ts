@@ -1,4 +1,4 @@
-import type { BusinessBrief } from "./types";
+import type { BriefForm } from "./types";
 
 /** Keys are form field ids, so the first error can be focused directly. */
 export type BriefErrors = Record<string, string>;
@@ -17,7 +17,7 @@ function isWebAddress(input: string): boolean {
   }
 }
 
-export function validateBrief(brief: BusinessBrief): BriefErrors {
+export function validateBrief(brief: BriefForm): BriefErrors {
   const errors: BriefErrors = {};
 
   // Checked in on-screen order: the first error is the one that gets focus.

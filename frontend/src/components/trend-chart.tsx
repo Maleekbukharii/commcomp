@@ -11,14 +11,15 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatMoney, formatNumber } from "@/lib/format";
+import { formatMoney, formatMoneyShort, formatNumber } from "@/lib/format";
 
 interface TrendChartProps {
   title: string;
   description: string;
   data: { month: string; value: number }[];
   valueLabel: string;
-  money?: boolean;
+  /** Set for money. Leave out for plain numbers. */
+  currency?: string;
   /** Draws a labelled dashed line at zero. */
   zeroLabel?: string;
 }
@@ -28,10 +29,12 @@ export function TrendChart({
   description,
   data,
   valueLabel,
-  money = false,
+  currency,
   zeroLabel,
 }: TrendChartProps) {
-  const format = (n: number) => (money ? formatMoney(n) : formatNumber(n));
+  const format = (n: number) => (currency ? formatMoney(n, currency) : formatNumber(n));
+  const formatTick = (n: number) =>
+    currency ? formatMoneyShort(n, currency) : formatNumber(n);
 
   return (
     <figure>
@@ -57,11 +60,11 @@ export function TrendChart({
                 tickMargin={8}
               />
               <YAxis
-                width={money ? 60 : 36}
+                width={currency ? 76 : 36}
                 tickLine={false}
                 axisLine={false}
                 tick={{ fontSize: 12, fill: "var(--color-muted)" }}
-                tickFormatter={format}
+                tickFormatter={formatTick}
               />
               <Tooltip
                 formatter={(value) => [format(Number(value)), valueLabel]}

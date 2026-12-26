@@ -1,7 +1,9 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useLayoutEffect, useRef, useState } from "react";
+import { ApiError, createAnalysis, toFormErrors } from "@/lib/api";
 import {
   BUDGET_TYPES,
   BUSINESS_MODELS,
@@ -9,14 +11,13 @@ import {
   CURRENCIES,
   MAX_COMPETITORS,
 } from "@/lib/form-options";
-import type { BusinessBrief } from "@/lib/types";
+import type { BriefForm } from "@/lib/types";
 import { type BriefErrors, validateBrief } from "@/lib/validate-brief";
-import { BriefSummary } from "./brief-summary";
 import { RadioGroup, SelectField, TextArea, TextField } from "./form-fields";
 import { MarginPreview } from "./margin-preview";
 import { buttonPrimary } from "./ui";
 
-const EMPTY_BRIEF: BusinessBrief = {
+const EMPTY_BRIEF: BriefForm = {
   productName: "",
   productDescription: "",
   targetCountry: "",
@@ -50,9 +51,24 @@ function FormSection({ title, text, children }: {
 export function AnalysisForm() {
   const [brief, setBrief] = useState(EMPTY_BRIEF);
   const [errors, setErrors] = useState<BriefErrors>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const created = useRef(false);
+  const router = useRouter();
 
-  function update<K extends keyof BusinessBrief>(key: K, value: BusinessBrief[K]) {
+  // Next.js keeps this page in memory after leaving it. Keep unfinished drafts,
+  // but start fresh once the analysis has been created.
+  useLayoutEffect(
+    () => () => {
+      if (!created.current) return;
+      created.current = false;
+      setBrief(EMPTY_BRIEF);
+      setSubmitting(false);
+    },
+    [],
+  );
+
+  function update<K extends keyof BriefForm>(key: K, value: BriefForm[K]) {
     setBrief((b) => ({ ...b, [key]: value }));
     clearError(key);
   }
@@ -86,22 +102,34 @@ export function AnalysisForm() {
     );
   }
 
-  function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    const found = validateBrief(brief);
+  function showErrors(found: BriefErrors) {
     setErrors(found);
     const first = Object.keys(found)[0];
-    if (first) {
-      document.getElementById(first)?.focus();
-      return;
-    }
-    // A later phase sends the brief to the backend here.
-    setSubmitted(true);
-    window.scrollTo({ top: 0 });
+    if (first) document.getElementById(first)?.focus();
   }
 
-  if (submitted) {
-    return <BriefSummary brief={brief} onEdit={() => setSubmitted(false)} />;
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (submitting) return;
+    setFormError("");
+    const found = validateBrief(brief);
+    showErrors(found);
+    if (Object.keys(found).length > 0) return;
+
+    setSubmitting(true);
+    try {
+      const analysis = await createAnalysis(brief);
+      created.current = true;
+      router.push(`/analyses/${analysis.id}`);
+    } catch (error) {
+      setSubmitting(false);
+      if (error instanceof ApiError) {
+        setFormError(error.message);
+        showErrors(toFormErrors(error));
+      } else {
+        setFormError("Something went wrong. Try again.");
+      }
+    }
   }
 
   const errorCount = Object.keys(errors).length;
@@ -124,7 +152,8 @@ export function AnalysisForm() {
       <h1 className="text-3xl font-bold tracking-tight">New analysis</h1>
       <p className="mt-2 max-w-xl text-muted">
         Tell us what you want to sell and what you can spend. Rough numbers are
-        fine if you don&apos;t have exact ones yet.
+        fine if you don&apos;t have exact ones yet. Reports are placeholders for
+        now, so nothing will be researched.
       </p>
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -137,12 +166,14 @@ export function AnalysisForm() {
             <TextField
               {...text("productName")}
               label="Product name"
+              maxLength={120}
               placeholder="Collapsible travel kettle"
               autoComplete="off"
             />
             <TextArea
               id="productDescription"
               label="Product description"
+              maxLength={5000}
               hint="Include the main features, materials and the problem it solves."
               value={brief.productDescription}
               error={errors.productDescription}
@@ -166,6 +197,7 @@ export function AnalysisForm() {
             <TextField
               {...text("targetAudience")}
               label="Target audience"
+              maxLength={300}
               placeholder="Frequent travelers aged 25 to 45"
               autoComplete="off"
             />
@@ -273,12 +305,17 @@ export function AnalysisForm() {
           </FormSection>
 
           <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:px-8">
-            <p role="status" className="text-sm font-medium text-danger">
-              {errorCount > 0 &&
-                `${errorCount} ${errorCount === 1 ? "field needs" : "fields need"} attention.`}
+            <p role="status" className="text-sm font-medium text-danger sm:max-w-sm">
+              {formError ||
+                (errorCount > 0 &&
+                  `${errorCount} ${errorCount === 1 ? "field needs" : "fields need"} attention.`)}
             </p>
-            <button type="submit" className={`${buttonPrimary} w-full sm:w-auto`}>
-              Review brief
+            <button
+              type="submit"
+              aria-disabled={submitting}
+              className={`${buttonPrimary} w-full aria-disabled:opacity-60 sm:w-auto`}
+            >
+              {submitting ? "Creating analysis…" : "Create analysis"}
             </button>
           </div>
         </form>

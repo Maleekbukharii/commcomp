@@ -42,6 +42,7 @@ export function PriceSplit({
   unit: UnitEconomics;
   currency?: string;
 }) {
+  const profit = unitProfit(unit);
   return (
     <div>
       <PriceSplitBar unit={unit} size="lg" />
@@ -57,6 +58,12 @@ export function PriceSplit({
             </dd>
           </div>
         ))}
+        {profit < 0 && (
+          <div className="flex items-center justify-between py-2">
+            <dt className="font-semibold text-danger">Loss on each sale</dt>
+            <dd className="font-semibold tabular-nums">{formatMoney(-profit, currency)}</dd>
+          </div>
+        )}
       </dl>
     </div>
   );

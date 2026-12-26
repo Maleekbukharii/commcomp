@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-line: #dde4e8;
+  --color-line-strong: #82929c;
+  --color-ink: #12212b;
+  --color-muted: #52626d;
+  --color-brand: #0b5563;
+  --color-brand-dark: #083f4a;
+  --color-brand-soft: #e3f0f2;
+  --color-notice: #fff3d1;
+  --color-notice-ink: #6f4700;
+  --color-danger: #b3261e;
+
+  /* Chart series. Validated for colour-blind separation; keep the order. */
+  --color-series-cost: #2f6fc0;
+  --color-series-fees: #c2780c;
+  --color-series-marketing: #7a52a8;
+  --color-series-profit: #009a72;
+
+  --shadow-panel: 0 1px 2px rgb(18 33 43 / 0.05);
+}
+
+@theme inline {
+  --font-sans: var(--font-public-sans);
+  --font-display: var(--font-schibsted);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
